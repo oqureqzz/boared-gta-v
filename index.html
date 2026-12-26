@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Grand Theft Auto V — BoarED</title>
+  <meta name="description" content="Grand Theft Auto V browser port with in-page FPS, resolution, shadows and graphics profile controls.">
+  <meta name="theme-color" content="#070707">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <style>
+    :root {
+      --bg: #070707;
+      --panel: #0c0c0c;
+      --line: #242424;
+      --line-strong: #363636;
+      --red: #e10600;
+      --red-bright: #ff2f23;
+      --red-dark: #a30400;
+      --ink: #f4f4f4;
+      --muted: #b3b3b3;
+      --dim: #808080;
+      --mono: Consolas, "SFMono-Regular", Menlo, Monaco, "Liberation Mono", "Courier New", monospace;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      overflow: hidden;
+      background: #000;
+      color: var(--ink);
+      font: 14px/1.4 "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    }
+    [hidden] { display: none !important; }
+    :focus-visible { outline: 2px solid var(--red-bright); outline-offset: 2px; }
+
+    .gv-bar {
+      flex: 0 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 14px;
+      padding: 9px 14px;
+      background: #0a0a0a;
+      border-bottom: 1px solid var(--line);
+    }
+    .gv-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-right: 4px;
+      font-family: Impact, Haettenschweiler, "Franklin Gothic Bold", "Arial Narrow Bold", "Arial Black", sans-serif;
+      font-size: 1.05rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .gv-brand img { display: block; width: 22px; height: 22px; }
+    .gv-brand em { color: var(--red-bright); font-style: normal; }
+
+    .gv-form {
+      display: flex;
+      flex: 1 1 auto;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 8px 10px;
+      min-width: 0;
+    }
+    .gv-field {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+    .gv-field > span {
+      color: var(--dim);
+      font-size: 0.6rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+    .gv-field select {
+      height: 32px;
+      padding: 0 26px 0 9px;
+      border: 1px solid var(--line-strong);
+      border-radius: 6px;
+      background: #111111;
+      color: var(--ink);
+      font: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .gv-field select:hover { border-color: var(--red); }
+    .gv-field select:disabled { opacity: 0.5; cursor: default; }
+    .gv-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 32px;
+      padding: 0 10px;
+      border: 1px solid var(--line-strong);
+      border-radius: 6px;
+      background: #111111;
+      color: var(--ink);
+      font-size: 0.8rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .gv-check:hover { border-color: var(--red); }
+    .gv-check input {
+      width: 15px;
+      height: 15px;
+      margin: 0;
+      accent-color: var(--red);
+      cursor: pointer;
+    }
+    .gv-check.is-disabled { opacity: 0.6; cursor: default; }
+    .gv-check.is-disabled input { cursor: default; }
+
+    .gv-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 32px;
+      padding: 0 12px;
+      border: 1px solid var(--line-strong);
+      border-radius: 6px;
+      background: transparent;
+      color: var(--ink);
+      font: inherit;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .gv-btn:hover { border-color: var(--red); background: rgba(225, 6, 0, 0.14); }
+    .gv-btn-red { background: var(--red); border-color: var(--red); color: #fff; }
+    .gv-btn-red:hover { background: var(--red-dark); border-color: var(--red-dark); }
+    .gv-link {
+      display: inline-flex;
+      align-items: center;
+      height: 32px;
+      color: var(--red-bright);
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .gv-link:hover { color: #fff; }
+
+    .gv-status {
+      flex: 0 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 4px 16px;
+      padding: 6px 14px;
+      background: #080808;
+      border-bottom: 1px solid var(--line);
+      font-size: 0.72rem;
+      line-height: 1.45;
+    }
+    .gv-active { color: #f4f4f4; font-family: var(--mono); font-size: 0.72rem; }
+    .gv-active b { color: var(--red-bright); font-weight: 700; }
+    .gv-note { color: var(--dim); }
+
+    .gv-stage { position: relative; flex: 1 1 auto; min-height: 0; background: #000; }
+    .gv-stage iframe {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #000;
+    }
+
+    @media (max-width: 760px) {
+      .gv-bar { padding: 8px 10px; gap: 8px 10px; }
+      .gv-brand { font-size: 0.95rem; }
+      .gv-form { gap: 7px 8px; }
+      .gv-field { flex: 1 1 132px; }
+      .gv-field select { width: 100%; }
+      .gv-status { padding: 6px 10px; }
+    }
+
+    /* Narrow phones: give the profile select its own row so the label is not clipped. */
+    @media (max-width: 560px) {
+      .gv-field:first-child { flex-basis: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <header class="gv-bar">
+    <div class="gv-brand">
+      <img src="favicon.svg" alt="" width="22" height="22">
+      <span>GTA V <em>settings</em></span>
+    </div>
+    <form class="gv-form" id="gv-form" novalidate>
+      <label class="gv-field">
+        <span>Profile</span>
+        <select id="gv-low" name="low">
+          <option value="1">Efficiency (low memory)</option>
+          <option value="0">Full quality</option>
+        </select>
+      </label>
+      <label class="gv-field">
+        <span>FPS cap</span>
+        <select id="gv-fps" name="fps">
+          <option value="30">30 FPS</option>
+          <option value="60">60 FPS</option>
+          <option value="0">Unlimited</option>
+        </select>
+      </label>
+      <label class="gv-field">
+        <span>Resolution</span>
+        <select id="gv-res" name="res"></select>
+      </label>
+      <label class="gv-check" id="gv-shadows-wrap">
+        <input type="checkbox" id="gv-shadows" name="shadows" value="1">
+        <span>Shadows</span>
+      </label>
+      <button class="gv-btn gv-btn-red" type="submit" id="gv-apply">Apply &amp; reload</button>
+      <button class="gv-btn" type="button" id="gv-reset">Reset</button>
+      <a class="gv-link" id="gv-open" href="https://gta5-87g.pages.dev/?low=1&amp;fps=30&amp;res=640x480&amp;shadows=0" target="_blank" rel="noopener" title="Open the port directly with the active settings">Open port ↗</a>
+    </form>
+  </header>
+
+  <div class="gv-status" aria-live="polite">
+    <span class="gv-active" id="gv-active">Active: low=1 · fps=30 · res=640x480 · shadows=0</span>
+    <span class="gv-note" id="gv-note">Changing a setting reloads the game — save first.</span>
+  </div>
+
+  <main class="gv-stage">
+    <iframe id="gv-frame"
+      title="Grand Theft Auto V — browser port"
+      src="https://gta5-87g.pages.dev/?low=1&amp;fps=30&amp;res=640x480&amp;shadows=0"
+      allow="autoplay; fullscreen; gamepad; clipboard-write; pointer-lock"></iframe>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var PORT = 'https://gta5-87g.pages.dev/';
+      var STORE_KEY = 'boared.gtav.settings.v1';
+      var DEFAULTS = { low: '1', fps: '30', res: '640x480', shadows: '0' };
+      var FPS_OK = ['30', '60', '0'];
+      var RES_LOW = ['native', '640x480', '800x600', '1024x768', '1280x720', '1366x768', '1600x900', '1920x1080', '2560x1440'];
+      var RES_FULL = RES_LOW.concat(['3840x2160']);
+
+      var form = document.getElementById('gv-form');
+      var lowSel = document.getElementById('gv-low');
+      var fpsSel = document.getElementById('gv-fps');
+      var resSel = document.getElementById('gv-res');
+      var shadows = document.getElementById('gv-shadows');
+      var shadowsWrap = document.getElementById('gv-shadows-wrap');
+      var activeEl = document.getElementById('gv-active');
+      var noteEl = document.getElementById('gv-note');
+      var frame = document.getElementById('gv-frame');
+      var resetBtn = document.getElementById('gv-reset');
+      var openLink = document.getElementById('gv-open');
+
+      function validRes(value, low) {
+        if (value === 'native') return true;
+        var m = /^(\d{3,4})x(\d{3,4})$/.exec(value || '');
+        if (!m) return false;
+        var w = +m[1], h = +m[2];
+        if (w % 2 !== 0 || h % 2 !== 0) return false;
+        if (w < 320 || h < 240) return false;
+        var maxW = low === '1' ? 2560 : 3840;
+        var maxH = low === '1' ? 1440 : 2160;
+        return w <= maxW && h <= maxH;
+      }
+
+      function sanitize(raw, base) {
+        var s = { low: base.low, fps: base.fps, res: base.res, shadows: base.shadows };
+        if (!raw || typeof raw !== 'object') return s;
+        if (raw.low === '0' || raw.low === '1') s.low = raw.low;
+        if (FPS_OK.indexOf(String(raw.fps)) !== -1) s.fps = String(raw.fps);
+        if (raw.shadows === '0' || raw.shadows === '1' || raw.shadows === true || raw.shadows === false) {
+          s.shadows = (raw.shadows === true || raw.shadows === '1') ? '1' : '0';
+        }
+        var res = (typeof raw.res === 'string') ? raw.res : s.res;
+        if (validRes(res, s.low)) s.res = res;
+        else if (res === '3840x2160' && s.low === '1') s.res = '2560x1440';
+        else if (validRes(base.res, s.low)) s.res = base.res;
+        else s.res = '640x480';
+        return s;
+      }
+
+      function loadInitial() {
+        var stored = null;
+        try { stored = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); } catch (e) { stored = null; }
+        var state = sanitize(stored, DEFAULTS);
+        var params = new URLSearchParams(location.search);
+        var fromUrl = {};
+        var any = false;
+        ['low', 'fps', 'res', 'shadows'].forEach(function (key) {
+          if (params.has(key)) { fromUrl[key] = params.get(key); any = true; }
+        });
+        if (any) state = sanitize(fromUrl, state);
+        return state;
+      }
+
+      var state = loadInitial();
+      var shadowPref = state.shadows;
+
+      function portURL(s) {
+        var parts = ['low=' + encodeURIComponent(s.low), 'fps=' + encodeURIComponent(s.fps)];
+        if (s.res !== 'native') parts.push('res=' + encodeURIComponent(s.res));
+        parts.push('shadows=' + encodeURIComponent(s.low === '0' ? '1' : s.shadows));
+        return PORT + '?' + parts.join('&');
+      }
+
+      function queryString(s) {
+        var parts = ['low=' + encodeURIComponent(s.low), 'fps=' + encodeURIComponent(s.fps)];
+        if (s.res !== 'native') parts.push('res=' + encodeURIComponent(s.res));
+        parts.push('shadows=' + encodeURIComponent(s.low === '0' ? '1' : s.shadows));
+        return parts.join('&');
+      }
+
+      function fillResOptions(low, selected) {
+        var list = low === '1' ? RES_LOW : RES_FULL;
+        resSel.innerHTML = list.map(function (v) {
+          var label = v === 'native' ? 'Match window (native)' : v.replace('x', ' × ');
+          return '<option value="' + v + '">' + label + '</option>';
+        }).join('');
+        resSel.value = list.indexOf(selected) !== -1 ? selected : (low === '1' ? '2560x1440' : '1920x1080');
+      }
+
+      function syncForm() {
+        lowSel.value = state.low;
+        fpsSel.value = state.fps;
+        fillResOptions(state.low, state.res);
+        var full = state.low === '0';
+        shadows.checked = full ? true : shadowPref === '1';
+        shadows.disabled = full;
+        shadowsWrap.classList.toggle('is-disabled', full);
+        shadowsWrap.title = full ? 'Full quality always renders shadows.' : '';
+      }
+
+      function syncStatus() {
+        var s = state;
+        var shadowShown = s.low === '0' ? '1' : s.shadows;
+        activeEl.innerHTML = 'Active: <b>low=' + s.low + '</b> · <b>fps=' + s.fps + '</b> · ' +
+          (s.res === 'native' ? '<b>res=native</b>' : '<b>res=' + s.res + '</b>') +
+          ' · <b>shadows=' + shadowShown + '</b>';
+        noteEl.textContent = s.low === '0'
+          ? 'Full quality always renders shadows. Changing a setting reloads the game — save first.'
+          : 'Changing a setting reloads the game — save first. The port needs WebGPU and a network that can reach gta5-87g.pages.dev.';
+        if (openLink) openLink.href = portURL(s);
+      }
+
+      function apply(next) {
+        state = sanitize(next, DEFAULTS);
+        shadowPref = state.shadows;
+        try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+        try { history.replaceState(null, '', location.pathname + '?' + queryString(state)); } catch (e) {}
+        syncForm();
+        syncStatus();
+        frame.src = portURL(state);
+      }
+
+      lowSel.addEventListener('change', function () {
+        var low = lowSel.value;
+        var current = resSel.value;
+        if (low === '1' && current === '3840x2160') current = '2560x1440';
+        fillResOptions(low, current);
+        var full = low === '0';
+        shadows.checked = full ? true : shadowPref === '1';
+        shadows.disabled = full;
+        shadowsWrap.classList.toggle('is-disabled', full);
+        shadowsWrap.title = full ? 'Full quality always renders shadows.' : '';
+      });
+
+      shadows.addEventListener('change', function () {
+        if (!shadows.disabled) shadowPref = shadows.checked ? '1' : '0';
+      });
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var low = lowSel.value;
+        apply({
+          low: low,
+          fps: fpsSel.value,
+          res: resSel.value,
+          shadows: low === '0' ? shadowPref : (shadows.checked ? '1' : '0')
+        });
+      });
+
+      resetBtn.addEventListener('click', function () {
+        apply({ low: DEFAULTS.low, fps: DEFAULTS.fps, res: DEFAULTS.res, shadows: DEFAULTS.shadows });
+      });
+
+      syncForm();
+      syncStatus();
+      frame.src = portURL(state);
+    })();
+  </script>
+</body>
+</html>
