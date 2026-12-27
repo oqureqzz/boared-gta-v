@@ -230,19 +230,19 @@
       </label>
       <button class="gv-btn gv-btn-red" type="submit" id="gv-apply">Apply &amp; reload</button>
       <button class="gv-btn" type="button" id="gv-reset">Reset</button>
-      <a class="gv-link" id="gv-open" href="https://gta5-87g.pages.dev/?low=1&amp;fps=30&amp;res=640x480&amp;shadows=0" target="_blank" rel="noopener" title="Open the port directly with the active settings">Open port ↗</a>
+      <a class="gv-link" id="gv-open" href="https://gta5-87g.pages.dev/?low=1&amp;fps=30&amp;res=1280x720&amp;shadows=0" target="_blank" rel="noopener" title="Open the port directly with the active settings">Open port ↗</a>
     </form>
   </header>
 
   <div class="gv-status" aria-live="polite">
-    <span class="gv-active" id="gv-active">Active: low=1 · fps=30 · res=640x480 · shadows=0</span>
+    <span class="gv-active" id="gv-active">Active: low=1 · fps=30 · res=1280x720 · shadows=0</span>
     <span class="gv-note" id="gv-note">Changing a setting reloads the game — save first.</span>
   </div>
 
   <main class="gv-stage">
     <iframe id="gv-frame"
       title="Grand Theft Auto V — browser port"
-      src="https://gta5-87g.pages.dev/?low=1&amp;fps=30&amp;res=640x480&amp;shadows=0"
+      src="https://gta5-87g.pages.dev/?low=1&amp;fps=30&amp;res=1280x720&amp;shadows=0"
       allow="autoplay; fullscreen; gamepad; clipboard-write; pointer-lock"></iframe>
   </main>
 
@@ -252,7 +252,7 @@
 
       var PORT = 'https://gta5-87g.pages.dev/';
       var STORE_KEY = 'boared.gtav.settings.v1';
-      var DEFAULTS = { low: '1', fps: '30', res: '640x480', shadows: '0' };
+      var DEFAULTS = { low: '1', fps: '30', res: '1280x720', shadows: '0' };
       var FPS_OK = ['30', '60', '0'];
       var RES_LOW = ['native', '640x480', '800x600', '1024x768', '1280x720', '1366x768', '1600x900', '1920x1080', '2560x1440'];
       var RES_FULL = RES_LOW.concat(['3840x2160']);
@@ -293,7 +293,7 @@
         if (validRes(res, s.low)) s.res = res;
         else if (res === '3840x2160' && s.low === '1') s.res = '2560x1440';
         else if (validRes(base.res, s.low)) s.res = base.res;
-        else s.res = '640x480';
+        else s.res = '1280x720';
         return s;
       }
 
